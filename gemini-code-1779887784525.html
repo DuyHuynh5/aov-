@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho Ảnh Skin Liên Quân Miễn Phí</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Hiệu ứng mượt mà khi hover */
+        .skin-card:hover .download-overlay {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-sans min-h-screen">
+
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h1 class="text-2xl font-bold tracking-wider text-amber-400 uppercase">AoV Skin Downloader</h1>
+            
+            <div class="relative w-full sm:w-80">
+                <input type="text" id="searchInput" placeholder="Tìm tên tướng hoặc skin..." 
+                    class="w-full bg-slate-700 text-white px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 placeholder-slate-400">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <div id="skinGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            </div>
+
+        <div id="noResult" class="hidden text-center py-12 text-slate-400 text-lg">
+            Không tìm thấy trang phục nào phù hợp với từ khóa.
+        </div>
+    </main>
+
+    <footer class="bg-slate-800 border-t border-slate-700 mt-12 py-6 text-center text-sm text-slate-400">
+        <p>© 2026 Trang Web Tải Ảnh Skin AoV Miễn Phí. Phi lợi nhuận.</p>
+    </footer>
+
+    <script>
+        // Bản mẫu dữ liệu ảnh (Bạn có thể tự do thêm, sửa, xóa danh sách này)
+        // URL hình ảnh bạn có thể lấy từ Garena hoặc tải lên kho ảnh của bạn
+        const skinData = [
+            {
+                id: 1,
+                hero: "Murad",
+                skinName: "Chí Tôn Thần Kiếm",
+                imageUrl: "https://picsum.photos/800/450?random=1" // Thay bằng link ảnh thật
+            },
+            {
+                id: 2,
+                hero: "Biron",
+                skinName: "Đình Chiến Sứ Giả",
+                imageUrl: "https://picsum.photos/800/450?random=2" // Thay bằng link ảnh thật
+            },
+            {
+                id: 3,
+                hero: "Nakroth",
+                skinName: "Lôi Quang Sứ Giả",
+                imageUrl: "https://picsum.photos/800/450?random=3"
+            },
+            {
+                id: 4,
+                hero: "Florentino",
+                skinName: "Giám Sát Tinh Hệ",
+                imageUrl: "https://picsum.photos/800/450?random=4"
+            }
+        ];
+
+        const skinGrid = document.getElementById('skinGrid');
+        const searchInput = document.getElementById('searchInput');
+        const noResult = document.getElementById('noResult');
+
+        // Hàm hiển thị danh sách ảnh lên màn hình
+        function renderSkins(skins) {
+            skinGrid.innerHTML = '';
+            if (skins.length === 0) {
+                noResult.classList.remove('hidden');
+                return;
+            }
+            noResult.classList.add('hidden');
+
+            skins.forEach(skin => {
+                const card = document.createElement('div');
+                card.className = 'skin-card bg-slate-800 rounded-xl overflow-hidden shadow-md border border-slate-700 relative group transition-all duration-300 hover:scale-105';
+                
+                card.innerHTML = `
+                    <div class="relative overflow-hidden aspect-video bg-slate-900">
+                        <img src="${skin.imageUrl}" alt="${skin.skinName}" class="w-full h-full object-cover" loading="lazy">
+                        
+                        <div class="download-overlay absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 flex items-center justify-center">
+                            <button onclick="downloadImage('${skin.imageUrl}', '${skin.hero}-${skin.skinName}')" 
+                                class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2 rounded-lg shadow-md flex items-center gap-2 transition-colors cursor-pointer">
+                                📥 Tải Ảnh Gốc
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-xs font-semibold bg-amber-500/20 text-amber-400 px-2 py-1 rounded">
+                            ${skin.hero}
+                        </span>
+                        <h3 class="text-lg font-bold mt-2 text-slate-100 truncate">${skin.skinName}</h3>
+                    </div>
+                `;
+                skinGrid.appendChild(card);
+            });
+        }
+
+        // Hàm xử lý tải ảnh trực tiếp không qua trung gian, không thu phí
+        function downloadImage(url, filename) {
+            fetch(url)
+                .then(response => response.blob())
+                .then(blob => {
+                    const blobURL = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobURL;
+                    a.download = `${filename}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(blobURL);
+                })
+                .catch(() => {
+                    // Phương án dự phòng nếu dính lỗi CORS bảo mật từ server chứa ảnh
+                    window.open(url, '_blank');
+                });
+        }
+
+        // Tính năng tìm kiếm theo thời gian thực (Real-time Search)
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase().trim();
+            const filteredSkins = skinData.filter(skin => 
+                skin.hero.toLowerCase().includes(keyword) || 
+                skin.skinName.toLowerCase().includes(keyword)
+            );
+            renderSkins(filteredSkins);
+        });
+
+        // Khởi chạy lần đầu tiên
+        renderSkins(skinData);
+    </script>
+</body>
+</html>
